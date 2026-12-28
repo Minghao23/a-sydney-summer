@@ -296,6 +296,14 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
+<!--
+Happy Birthday to You • Mildred J. Hill
+The Everyday Song Book, 5th ed., No. 16, Chicago, 1922. IMSLP #391492.
+Piano samples resampled, arranged and mixed for this performance:
+Salamander Grand Piano V2, Alexander Holm, CC BY 3.0
+https://github.com/Tonejs/audio/tree/master/salamander
+https://creativecommons.org/licenses/by/3.0/
+-->
 <style>
 :root{--script:Postcard,"Snell Roundhand",cursive;--caption:SeaHint,"PingFang SC",sans-serif;--pen:LetterPen,"Kaiti SC",KaiTi,STKaiti,serif}
 :root{--ink:#114354;--paper:#fff9e9;--gold:#b05e36;--font:Georgia,"Times New Roman","Songti SC",STSong,SimSun,serif;--safe:max(16px,env(safe-area-inset-right),env(safe-area-inset-left));--pad:clamp(8px,2.5vh,26px)}
@@ -589,7 +597,7 @@ let drag=null,dx=0,dy=0,ox=0,oy=0,scrub=false
 const walkToDeck=8
 const foley={port:'boat',turn:'flight',glide:'hover',path:'steps',room:'room'}
 async function decode(key){
- if(!ctx||buffers[key])return
+ if(!ctx||buffers[key]||(key==='birthday'&&simplePiano))return
  buffers[key]=true
  try{
   const bytes=await (await fetch(src(key+'.mp3'))).arrayBuffer()
@@ -598,33 +606,87 @@ async function decode(key){
    ambience=ctx.createBufferSource();ambience.buffer=buffers.wind;ambience.loop=true;ambience.connect(wind);ambience.start()
   }
   soundSync()
- }catch{delete buffers[key]}
+ }catch{
+  delete buffers[key]
+  if(key==='birthday')useAudioElement()
+ }
 }
 function wake(){
  if(state!=='ready')return
+ if(simplePiano)playBlocked=false
  if(!ctx){
   try{
    ctx=new (window.AudioContext||window.webkitAudioContext)()
    master=ctx.createGain();master.connect(ctx.destination);wind=ctx.createGain();wind.connect(master);wind.gain.value=0
    master.gain.value=muted?0:1
-  }catch{return}
+  }catch{ctx=null;useAudioElement();return}
  }
  if(ctx.state!=='running')ctx.resume().catch(()=>{})
- for(let k of ['wind','steps','boat','room','paper','wish','flight','hover'])decode(k)
+ for(let k of ['wind','steps','boat','room','paper','wish','flight','hover','birthday'])decode(k)
 }
 function effect(key){
  if(!ctx||!buffers[key]?.duration)return
  const node=ctx.createBufferSource();node.buffer=buffers[key];node.connect(master);node.start()
 }
 function stopFx(){if(syncNode){try{syncNode.stop()}catch{}syncNode=null}syncKey=''}
-function soundSync(){
+// Let the piano continue across the cut from the moving camera to the table.
+let piano=null,simplePiano=null,playBlocked=false
+// Some WebKit builds only expose the media element, without an AudioContext.
+function useAudioElement(){
+ if(simplePiano)return
+ simplePiano=new Audio(mediaSource('birthday.mp3'))
+ simplePiano.loop=true
+ simplePiano.preload='auto'
+}
+function simpleMusic(inside){
+ const audio=simplePiano
+ audio.muted=muted
+ audio.volume=voice.paused?.46:.054
+ if(!inside||document.hidden||portrait.matches){
+  if(!audio.paused)audio.pause()
+  if(!inside&&audio.currentTime>0)audio.currentTime=0
+ }else if(audio.paused&&!playBlocked){
+  audio.play().catch(e=>{if(e.name!=='AbortError')playBlocked=true})
+ }
+}
+function indoorMusic(t){
+ const inside=part==='table'||(part==='room'&&t>=1.9)
+ if(simplePiano)return simpleMusic(inside)
  if(!ctx)return
- let t=film?.currentTime||0
+ const now=ctx.currentTime
+ if(!inside){
+  if(piano){
+   piano.volume.gain.setTargetAtTime(0,now,.075)
+   piano.player.stop(now+.48)
+   piano=null
+  }
+  return
+ }
+ if(!buffers.birthday?.duration)return
+ if(!piano){
+  const player=ctx.createBufferSource(),volume=ctx.createGain()
+  player.buffer=buffers.birthday
+  player.loop=true
+  volume.gain.value=0
+  player.connect(volume).connect(master)
+  player.start()
+  piano={player,volume}
+ }
+ const level=voice.paused?.46:.054
+ if(level!==piano.level){
+  piano.volume.gain.setTargetAtTime(level,now,voice.paused?.48:.075)
+  piano.level=level
+ }
+}
+function soundSync(){
+ const t=film?.currentTime||0
+ indoorMusic(t)
+ if(!ctx)return
  // The bench stays sheltered. At water level the foam surges twice during the four-second view.
  const waveTime=aside.currentTime||0
  const atWater=.68+.44*Math.exp(-(((waveTime-.87)/.66)**2))+.64*Math.exp(-(((waveTime-3.26)/.8)**2))
  const nearSea=aside.dataset.file===stops[0].file?.6:atWater
- const level=part==='start'?0:part==='turn'?.62-.34*Math.sin(Math.PI*clamp(t/6.5)):part==='port'?.045+.565*clamp((t-2.42)/1.55):part==='glide'?.61:part==='path'?(side?nearSea:.43+.55*clamp((t-15)/9)*clamp((37-t)/7)):part==='room'?.4-.2*clamp(t/4):part==='door'?.45:.21
+ const level=part==='start'?0:part==='turn'?.62-.34*Math.sin(Math.PI*clamp(t/6.5)):part==='port'?.045+.565*clamp((t-2.42)/1.55):part==='glide'?.61:part==='path'?(side?nearSea:.43+.55*clamp((t-15)/9)*clamp((37-t)/7)):part==='room'?.4-.26*clamp(t/4):part==='door'?.45:.14
  wind.gain.setTargetAtTime(!voice.paused?.034:level,ctx.currentTime,.4)
  const key=foley[part]
  if(!key||side||!film||film.paused||film.seeking||scrub||film.readyState<2||!buffers[key]?.duration)return stopFx()
@@ -634,6 +696,7 @@ function soundSync(){
  syncKey=key;syncNode=ctx.createBufferSource();syncNode.buffer=buffers[key];syncNode.connect(master);syncNode.start(0,t);syncStart=ctx.currentTime-t
 }
 function audioIcon(){
+ if(simplePiano)indoorMusic(film?.currentTime||0)
  $('sound').innerHTML=svg('M3 9h4l5-4v14l-5-4H3z'+(muted?'M16 9l6 6M22 9l-6 6':'M16 8q4 4 0 8M19 5q6 7 0 14'))
  $('sound').ariaLabel=muted?'打开声音':'静音'
  if(master)master.gain.setTargetAtTime(muted?0:1,ctx.currentTime,.055)
@@ -812,7 +875,7 @@ function leave(resume=true,continueWalk=false){
 aside.onended=aside.onerror=()=>leave()
 $('back').onclick=()=>leave(true,true);$('eye').onclick=see
 // Prepare the full journey before the first tap.
-const lengths={"cover.jpg":467769,"sky.woff2":25392,"tide.woff2":73692,"path.mp4":49989072,"port.mp4":15974434,"room.mp4":12172018,"boat.mp3":321164,"cabin.jpg":650950,"coast.jpg":534119,"door.jpg":506368,"flight.mp3":104876,"glide.mp4":2828404,"hover.mp3":48812,"last.jpg":827493,"letter.woff2":3344324,"message.mp3":192812,"paper.mp3":26540,"room.mp3":192812,"seat.mp4":5796462,"shore.mp4":6378407,"steps.mp3":721004,"turn.mp4":6269717,"wind.mp3":448940,"wish.mp3":26540}
+const lengths={"cover.jpg":467769,"sky.woff2":25392,"tide.woff2":73692,"path.mp4":49967840,"port.mp4":15974434,"room.mp4":11831281,"birthday.mp3":1141913,"boat.mp3":321164,"cabin.jpg":644300,"coast.jpg":534161,"door.jpg":472252,"flight.mp3":104876,"glide.mp4":2828404,"hover.mp3":48812,"last.jpg":827493,"letter.woff2":3344324,"message.mp3":192812,"paper.mp3":26540,"room.mp3":192812,"seat.mp4":5796462,"shore.mp4":6378407,"steps.mp3":721004,"turn.mp4":6269717,"wind.mp3":448940,"wish.mp3":26540}
 const fontNames={'sky.woff2':'Postcard','tide.woff2':'SeaHint','letter.woff2':'LetterPen'}
 const mediaTypes={jpg:'image/jpeg',mp4:'video/mp4',mp3:'audio/mpeg',woff2:'font/woff2'}
 const files=Object.keys(lengths), total=files.reduce((n,file)=>n+lengths[file],0)
@@ -885,13 +948,13 @@ async function download(file,refresh){
   return blob
  }finally{clearTimeout(timer)}
 }
-// Keep only public movie files and the sample wave recording in this project's
+// Keep only public movie files and the two public audio tracks in this project's
 // media cache. The user-supplied gift is never persisted by this loader.
-const mediaVersion='fea80a4a2fda4258'
+const mediaVersion='34c76b6747cabf85'
 const cacheName='a-sydney-summer:media:1'
 let disk,streamMode='blob'
 const cacheUrl=file=>new URL(file+'?summer='+mediaVersion,location.href).href
-const movie=file=>file.endsWith('.mp4')||file==='message.mp3'
+const movie=file=>file.endsWith('.mp4')||file==='message.mp3'||file==='birthday.mp3'
 async function openCache(){
  if(window.isSecureContext&&location.protocol!=='file:'&&'caches' in window){
   try{disk=await caches.open(cacheName)}catch{}
@@ -1151,6 +1214,7 @@ document.addEventListener('keydown',e=>{
 })
 function layout(){
  gullViewport=null;placeGull()
+ if(simplePiano)indoorMusic(film?.currentTime||0)
  if(document.hidden||portrait.matches){
   if(side)leave(false)
   drag=null;pause();voice.pause();wasPlaying=false;ctx?.suspend().catch(()=>{})
