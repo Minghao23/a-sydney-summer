@@ -297,9 +297,6 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 <style>
-@font-face{font-family:Postcard;src:url("sky.woff2") format("woff2");font-display:swap}
-@font-face{font-family:SeaHint;src:url("tide.woff2") format("woff2");font-display:swap}
-@font-face{font-family:LetterPen;src:url("letter.woff2") format("woff2");font-display:swap}
 :root{--script:Postcard,"Snell Roundhand",cursive;--caption:SeaHint,"PingFang SC",sans-serif;--pen:LetterPen,"Kaiti SC",KaiTi,STKaiti,serif}
 :root{--ink:#114354;--paper:#fff9e9;--gold:#b05e36;--font:Georgia,"Times New Roman","Songti SC",STSong,SimSun,serif;--safe:max(16px,env(safe-area-inset-right),env(safe-area-inset-left));--pad:clamp(8px,2.5vh,26px)}
 *{box-sizing:border-box}
@@ -333,7 +330,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.55;strok
 .line{display:flex;align-items:center;gap:1.34cqw}
 .stock .line svg{width:4.1cqw;height:2.8cqw}
 .air{color:var(--gold)}
-.city{font:italic 13.6cqw/.94 var(--font);letter-spacing:-.052em;margin:-1cqw 0 1.4cqw -.45cqw}
+.city{font:italic 12.8cqw/.94 var(--font);letter-spacing:-.052em;margin:-1cqw 0 1.4cqw -.45cqw}
 .pass{font:500 2.54cqw/1.1 sans-serif;letter-spacing:.13em}
 #name{white-space:nowrap;max-width:38cqw;text-overflow:ellipsis;overflow:hidden}
 #route{position:absolute;width:26cqw;height:17cqw;right:1.65cqw;top:5.05cqw;stroke-width:1}
@@ -439,6 +436,24 @@ input,textarea{font:16px/1.5 inherit;color:inherit;border:1px solid #15415344;ba
 @media(orientation:portrait){#rotate{display:flex}#lens{max-height:none}#cover{object-position:50% 50%}#boarding,#edit,#sound{visibility:hidden}}
 @media(max-height:420px){#bar{bottom:0}#boarding{bottom:8%;width:min(66vw,116vh)}.round{transform:scale(.93)}.right{gap:1vh}}
 @media(max-height:540px){#note .paper{padding:3.9vh}#message{line-height:1.52}#words p+p{margin-top:.56em}}@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.05s!important}}
+/* The flight line takes the passenger row while the media is being prepared. */
+#ticket:disabled{opacity:1;cursor:progress;-webkit-text-fill-color:currentColor}
+#boarding:not([data-phase="ready"]) .pass,
+#boarding:not([data-phase="ready"]) .launch,
+#boarding[data-phase="ready"] .loadRow,
+#boarding[data-phase="ready"] #percent{display:none}
+#boarding:not([data-phase="ready"]):hover{transform:translateX(-50%) rotate(-2.2deg)}
+.loadRow{display:flex;align-items:center;width:100%;height:3cqw;padding:0 1.7cqw 0 .9cqw}
+.rail{position:relative;display:block;width:100%;height:max(2px,.39cqw);border-radius:4px;background:#123e4f30}
+.rail:before{content:"";position:absolute;inset:0 auto 0 0;width:var(--loaded,0%);border-radius:inherit;background:currentColor;transition:width .18s linear}
+#meter{color:#ad5a32}
+#meter svg{position:absolute;top:50%;left:var(--loaded,0%);transform:translate(-50%,-50%);height:4.6cqw;width:4.6cqw;transition:left .18s linear;fill:currentColor;stroke:none}
+#percent{color:#ffe2a9;font:500 clamp(12px,2.73cqw,21px)/1.15 var(--caption);font-variant-numeric:tabular-nums;letter-spacing:.04em;white-space:nowrap}
+#boarding[data-phase="retry"] #percent{text-decoration:underline;text-underline-offset:.22em}
+#rotateLoad{width:min(51vw,220px);color:#ffdfa5;display:grid;justify-items:center;gap:12px;font:16px var(--caption);letter-spacing:.07em}
+#rotateMeter{height:3px;background:#ffefd840}
+#rotateRetry{padding:.55em 1.4em;border:1px solid #ffdfa588;border-radius:2em}
+#sound:disabled{opacity:.42}
 </style>
 </head>
 <body>
@@ -467,8 +482,8 @@ input,textarea{font:16px/1.5 inherit;color:inherit;border:1px solid #15415344;ba
 <button id="follow" hidden aria-label="跟随海鸥去海边"><i></i></button>
 <button id="door" hidden aria-label="推开木屋的门"><i class="glint"></i></button>
 <div id="curtain">
-<div id="boarding">
-<button id="ticket" aria-label="开启旅程，前往悉尼">
+<div id="boarding" data-phase="loading">
+<button id="ticket" disabled aria-label="开启旅程，前往悉尼">
 <span class="passPaper"><span class="stock">
 <span class="line cap air"><svg viewBox="0 0 42 30"><path d="M1 20Q9 13 20 23 Q24 8 41 6 Q26 11 21 26Q12 18 1 20Z" fill="currentColor"/><path d="M2 6Q8 4 13 10Q18 2 25 2"/></svg>BOARDING PASS</span>
 <span class="city">Sydney</span>
@@ -480,9 +495,12 @@ input,textarea{font:16px/1.5 inherit;color:inherit;border:1px solid #15415344;ba
 <path d="M0-27.6Q1.9-26.3 2-23.3L0 19Z" fill="#fff9e9" opacity=".25"/></g>
 <g stroke="#b05e36"><path d="M15 98v19m-9-9h18M9 102l12 12m0-12L9 114"/><path d="M130 89q8-6 15 0t15 0 15 0 15 0m-60 7q8-6 15 0t15 0 15 0 15 0m-60 7q8-6 15 0t15 0 15 0 15 0"/><path d="M151 85a12 12 0 1 1 22 0" fill="#d88449" stroke="none"/></g>
 </svg>
+<span class="loadRow"><span id="meter" class="rail" role="progressbar" aria-label="旅程加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+<svg aria-hidden="true" viewBox="0 0 68 68"><path transform="translate(34 34) rotate(90)" d="M0-32C2.5-32 3.6-26 3.6-21V-10L25 4Q27 5 27.4 9L27.6 11 3.5 4 2.1 19 10 25 10 28 0 25.7-10 28-10 25-2.1 19-3.5 4-27.6 11-27.4 9Q-27 5-25 4L-3.6-10V-21C-3.6-26-2.5-32 0-32Z"/></svg>
+</span></span>
 <span class="line pass"><span class="cap air">FOR</span> <span id="name"></span></span>
 </span>
-<span class="stub"><span class="cap">AUSTRALIA</span><b>SYD</b><span class="barcode"></span><span class="line">开启旅程<svg viewBox="0 0 30 24"><path d="M1 12h27m-9-8 9 8-9 8"/></svg></span></span>
+<span class="stub"><span class="cap">AUSTRALIA</span><b>SYD</b><span class="barcode"></span><span id="percent">加载 0%</span><span class="line launch">开启旅程<svg viewBox="0 0 30 24"><path d="M1 12h27m-9-8 9 8-9 8"/></svg></span></span>
 </span></button></div></div>
 <button id="edit" class="round" aria-label="制作自己的贺卡" title="制作自己的贺卡" hidden><svg viewBox="0 0 24 24"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4M13 21h8"/></svg></button>
 <button id="menu" class="round" hidden aria-label="旅程章节"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.7"/><path d="m16 6-2 8-6 4 2-8zM16 6l-6 4 4 4z" fill="currentColor"/></svg></button>
@@ -515,7 +533,8 @@ input,textarea{font:16px/1.5 inherit;color:inherit;border:1px solid #15415344;ba
 <div class="row"><button id="apply">预览到桌边</button><button id="export">保存赠送版网页</button><button id="config">导出 gift.js</button></div>
 <p id="progress" role="status">刷新将丢失修改。赠送版已隐藏编辑入口，发布静态网站时请用导出的 gift.js 替换部署包里的同名文件。</p>
 </div></section>
-<div id="rotate"><svg viewBox="0 0 48 48"><rect x="12" y="3" width="24" height="42" rx="5"/><path d="M21 40h6"/></svg>请横屏，海面会更宽</div>
+<div id="rotate"><svg viewBox="0 0 48 48"><rect x="12" y="3" width="24" height="42" rx="5"/><path d="M21 40h6"/></svg>请横屏，海面会更宽
+<div id="rotateLoad"><span id="rotateMeter" class="rail" role="progressbar" aria-label="旅程加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span><span id="rotateText">加载 0%</span><button id="rotateRetry" hidden>点此重试</button></div></div>
 <script id="prefs" src="gift.js"></script>
 <script id="assets" type="application/json">{}</script>
 <script>
@@ -538,7 +557,7 @@ function src(file){
    parts.push(bytes)
   }
   packed[file]=true
-  urls[file]=URL.createObjectURL(new Blob(parts,{type:({'mp4':'video/mp4','jpg':'image/jpeg','mp3':'audio/mpeg'})[file.split('.').pop()]}))
+  urls[file]=URL.createObjectURL(new Blob(parts,{type:mediaTypes[file.split('.').pop()]}))
  }
  return urls[file]
 }
@@ -560,7 +579,7 @@ function personalize(){
  if(d.photo)$('printPhoto').src=d.photo
  $('large').src=d.photo||src('coast.jpg')
  $('stamp').src=src('coast.jpg')
- voice.src=d.voice||src('message.mp3')
+ voice.src=d.voice||mediaSource('message.mp3')
  updateVoice()
 }
 let ctx,master,wind,ambience,syncNode,buffers={},syncKey='',syncStart=0,muted=false
@@ -582,6 +601,7 @@ async function decode(key){
  }catch{delete buffers[key]}
 }
 function wake(){
+ if(state!=='ready')return
  if(!ctx){
   try{
    ctx=new (window.AudioContext||window.webkitAudioContext)()
@@ -702,7 +722,7 @@ function hud(){
  show('back',side);show('pause',ready&&!drag&&part!=='glide');show('bar',part!=='glide'&&(ready||scrub));show('door',part==='door')
  $('curtain').style.opacity=start?1:0
  $('boarding').classList.toggle('out',!start)
- $('ticket').disabled=!start
+ $('ticket').disabled=!start||state==='loading'
  for(const id of ['read','blow','snap'])show(id,part==='table')
  if(ready||scrub){
   if(!scrub)bar.value=1000*(film.currentTime/film.duration||0)
@@ -716,7 +736,7 @@ function waiting(on){
 }
 function loadVideo(id,file=id+'.mp4'){
  const v=$(id)
- if(v.dataset.file!==file){v.dataset.file=file;v.muted=true;v.src=src(file);v.load()}
+ if(v.dataset.file!==file){v.dataset.file=file;v.muted=true;v.src=mediaSource(file);v.load()}
  return v
 }
 function play(){
@@ -727,7 +747,7 @@ function play(){
 }
 function pause(){film?.pause();waiting(false);stopFx();hud()}
 function toggle(){
- if(layer)return
+ if(layer||state!=='ready')return
  wake()
  if(part==='start')return go('port')
  if(part==='door')return go('room')
@@ -737,6 +757,7 @@ function toggle(){
 }
 function resetPan(){dx=dy=ox=oy=0;lens.style.transform='translate(-50%,-50%)'}
 function go(to){
+ if(state!=='ready')return
  visit++;clearTimeout(hideTimer);sky.style.opacity=0
  film?.pause();aside.pause();stopFx();side=false;scrub=false;drag=null;resetPan()
  lens.classList.toggle('indoor',to==='table'||to==='room'||to==='door')
@@ -790,12 +811,215 @@ function leave(resume=true,continueWalk=false){
 }
 aside.onended=aside.onerror=()=>leave()
 $('back').onclick=()=>leave(true,true);$('eye').onclick=see
-// Warm up fonts before their first scene, independently of playback.
-if(document.fonts){
- for(const face of ['Postcard','SeaHint'])document.fonts.load('18px '+face).catch(()=>{})
- setTimeout(()=>document.fonts.load('18px LetterPen').catch(()=>{}),1600)
+// Prepare the full journey before the first tap.
+const lengths={"cover.jpg":467769,"sky.woff2":25392,"tide.woff2":73692,"path.mp4":49989072,"port.mp4":15974434,"room.mp4":12172018,"boat.mp3":321164,"cabin.jpg":650950,"coast.jpg":534119,"door.jpg":506368,"flight.mp3":104876,"glide.mp4":2828404,"hover.mp3":48812,"last.jpg":827493,"letter.woff2":3344324,"message.mp3":192812,"paper.mp3":26540,"room.mp3":192812,"seat.mp4":5796462,"shore.mp4":6378407,"steps.mp3":721004,"turn.mp4":6269717,"wind.mp3":448940,"wish.mp3":26540}
+const fontNames={'sky.woff2':'Postcard','tide.woff2':'SeaHint','letter.woff2':'LetterPen'}
+const mediaTypes={jpg:'image/jpeg',mp4:'video/mp4',mp3:'audio/mpeg',woff2:'font/woff2'}
+const files=Object.keys(lengths), total=files.reduce((n,file)=>n+lengths[file],0)
+const received=new Map(), loaded=new Set()
+const ticket=$('ticket'), boarding=$('boarding')
+let state='loading', progressFrame=0
+function showProgress(){
+ progressFrame=0
+ let count=0
+ for(const n of received.values())count+=n
+ const value=loaded.size===files.length?100:Math.min(99,Math.floor(count/total*100))
+ document.documentElement.style.setProperty('--loaded',value+'%')
+ $('meter').setAttribute('aria-valuenow',value)
+ $('rotateMeter').setAttribute('aria-valuenow',value)
+ const text=state==='retry'?'点此重试':'加载 '+value+'%'
+ $('percent').textContent=text
+ $('rotateText').textContent=text
 }
-$('ticket').onclick=toggle;$('door').onclick=toggle
+function report(file,n){
+ received.set(file,n)
+ if(!progressFrame)progressFrame=requestAnimationFrame(showProgress)
+}
+function phase(next){
+ state=next
+ boarding.dataset.phase=next
+ ticket.disabled=next==='loading'
+ ticket.setAttribute('aria-label',next==='ready'?'开启旅程，前往悉尼':next==='retry'?'下载中断，点此重试':'正在准备旅程')
+ $('rotateLoad').hidden=next==='ready'
+ $('rotateRetry').disabled=next!=='retry'
+ $('rotateRetry').hidden=next!=='retry'
+ $('rotateText').hidden=next==='retry'
+ $('sound').disabled=next!=='ready'
+ $('edit').disabled=next!=='ready'
+ if(progressFrame)cancelAnimationFrame(progressFrame)
+ showProgress()
+}
+async function download(file,refresh){
+ // Reset the timeout after each chunk so slow connections can still finish.
+ const control=new AbortController()
+ let timer
+ function arm(){
+  clearTimeout(timer)
+  timer=setTimeout(()=>control.abort(),35000)
+ }
+ arm()
+ try{
+  const res=await fetch(file,{signal:control.signal,cache:refresh?'reload':'default'})
+  if(!res.ok)throw Error(file+' HTTP '+res.status)
+  const type=mediaTypes[file.split('.').pop()]
+  let blob
+  if(res.body?.getReader){
+   const reader=res.body.getReader()
+   let n=0
+   const stream=new ReadableStream({
+    async pull(out){
+     const {value,done}=await reader.read()
+     if(done){out.close();return}
+     n+=value.byteLength
+     report(file,Math.min(n,lengths[file]))
+     arm()
+     out.enqueue(value)
+    },
+    cancel(reason){return reader.cancel(reason)}
+   })
+   blob=await new Response(stream,{headers:{'Content-Type':type}}).blob()
+  }else{
+   blob=new Blob([await res.arrayBuffer()],{type})
+  }
+  if(blob.size!==lengths[file])throw Error('Incomplete '+file)
+  return blob
+ }finally{clearTimeout(timer)}
+}
+// Keep only public movie files and the sample wave recording in this project's
+// media cache. The user-supplied gift is never persisted by this loader.
+const mediaVersion='fea80a4a2fda4258'
+const cacheName='a-sydney-summer:media:1'
+let disk,streamMode='blob'
+const cacheUrl=file=>new URL(file+'?summer='+mediaVersion,location.href).href
+const movie=file=>file.endsWith('.mp4')||file==='message.mp3'
+async function openCache(){
+ if(window.isSecureContext&&location.protocol!=='file:'&&'caches' in window){
+  try{disk=await caches.open(cacheName)}catch{}
+ }
+}
+async function saveMovie(file,blob){
+ if(!disk||!movie(file))return
+ try{
+  await disk.put(cacheUrl(file),new Response(blob,{headers:{'Content-Type':blob.type,'Content-Length':String(blob.size),'Accept-Ranges':'bytes'}}))
+ }catch{/* The in-tab copy remains available even without storage space. */}
+}
+async function getAsset(file,refresh){
+ if(packed[file]||location.protocol==='file:')return src(file)
+ let blob
+ if(disk&&movie(file)&&!refresh){
+  try{
+   const cached=await disk.match(cacheUrl(file))
+   if(cached){const copy=await cached.blob();if(copy.size===lengths[file])blob=copy}
+  }catch{}
+ }
+ if(!blob){
+  blob=await download(file,refresh)
+  await saveMovie(file,blob)
+ }
+ return URL.createObjectURL(blob)
+}
+// Some media engines reject object URLs. Probe before enabling the pass.
+// A missing metadata event is inconclusive on a phone with autoplay restricted.
+function playable(url){
+ return new Promise(resolve=>{
+  const video=document.createElement('video')
+  video.muted=true;video.playsInline=true;video.preload='metadata'
+  const timeout=setTimeout(()=>finish(true),2400)
+  function finish(ok){
+   clearTimeout(timeout);video.onerror=video.onloadedmetadata=null
+   video.removeAttribute('src');video.load();resolve(ok)
+  }
+  video.onloadedmetadata=()=>finish(true)
+  video.onerror=()=>finish(false)
+  video.src=url
+ })
+}
+async function selectPlayback(){
+ if(location.protocol==='file:'||await playable(src('glide.mp4')))return
+ // Try a local byte-range endpoint for media elements that require HTTP URLs.
+ if(disk&&navigator.serviceWorker){
+  try{
+   const activate=async()=>{
+    await navigator.serviceWorker.register('./stream.js')
+    await navigator.serviceWorker.ready
+    if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}))
+    for(const file of files.filter(movie))if(!await disk.match(cacheUrl(file)))return false
+    return playable(cacheUrl('glide.mp4'))
+   }
+   if(await Promise.race([activate(),new Promise(r=>setTimeout(()=>r(false),4500))])){
+    streamMode='cache';return
+   }
+  }catch{}
+ }
+ // A few desktop WebKit ports have an external player that bypasses workers.
+ streamMode='native'
+}
+function mediaSource(file){
+ return streamMode==='blob'?src(file):streamMode==='cache'?cacheUrl(file):file
+}
+
+
+async function prepare(file,refresh){
+ const embedded=!!packed[file]
+ const url=await getAsset(file,refresh)
+ try{
+  if(fontNames[file]){
+   const font=new FontFace(fontNames[file],'url("'+url+'")')
+   document.fonts.add(await font.load())
+  }else if(file.endsWith('.jpg')){
+   const image=file==='cover.jpg'?$('cover'):new Image()
+   image.src=url
+   await image.decode()
+  }
+  urls[file]=url
+  loaded.add(file)
+  report(file,lengths[file])
+ }catch(error){
+  if(!embedded&&url.startsWith('blob:'))URL.revokeObjectURL(url)
+  throw error
+ }
+}
+async function preloadAll(){
+ const retry=state==='retry'
+ phase('loading')
+ if(!retry)await openCache()
+ const queue=files.filter(file=>!loaded.has(file))
+ let failed=false
+ async function worker(){
+  while(queue.length&&!failed){
+   const file=queue.shift()
+   for(let attempt=0;attempt<2;attempt++){
+    try{
+     await prepare(file,retry||attempt>0)
+     break
+    }catch(error){
+     report(file,0)
+     if(attempt||!navigator.onLine){
+      console.warn('Could not load',file,error)
+      failed=true
+      break
+     }
+     await new Promise(resolve=>setTimeout(resolve,850))
+    }
+   }
+  }
+ }
+ await Promise.all([worker(),worker(),worker()])
+ if(loaded.size!==files.length){phase('retry');return}
+ await selectPlayback()
+ personalize()
+ $('port').preload='auto'
+ loadVideo('port')
+ if(!packed['cover.jpg'])await new Promise(r=>setTimeout(r,340))
+ phase('ready')
+ hud()
+}
+function retryLoad(){if(state==='retry')preloadAll()}
+$('rotateRetry').onclick=retryLoad
+window.addEventListener('online',retryLoad)
+ticket.onclick=()=>state==='retry'?retryLoad():toggle()
+$('door').onclick=toggle
+
 touch.onpointerdown=e=>{
  if(e.button||drag||layer||!film&&part!=='door')return
  touch.setPointerCapture(e.pointerId);wake()
@@ -917,7 +1141,7 @@ all('.jump').forEach(b=>b.onclick=()=>{closeLayer(false);go(b.dataset.to)})
 $('home').onclick=()=>{closeLayer(false);go('start')}
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&layer){closeLayer();return}
- if(layer||e.repeat||e.target===bar&&e.key.startsWith('Arrow'))return
+ if(state!=='ready'||layer||e.repeat||e.target===bar&&e.key.startsWith('Arrow'))return
  if(!follow.hidden&&(e.code==='Space'||e.code==='Enter')&&(!e.target.closest('button')||e.target===follow)){e.preventDefault();fly();return}
  if(e.code==='Space'&&part!=='table'){e.preventDefault();toggle()}
  if(e.code==='KeyE')side?leave():see()
@@ -987,9 +1211,8 @@ async function edit(action){
 $('edit').onclick=()=>{if(author)dialog('editor')}
 for(const op of ['apply','export','config'])$(op).onclick=()=>edit(op)
 $('dear').value=d.name;$('bodytext').value=d.text;$('from').value=d.sign
-$('cover').src=src('cover.jpg');$('pause').innerHTML=playIcon
-audioIcon();personalize();hud();tick()
-loadVideo('port')
+$('name').textContent=d.name;$('pause').innerHTML=playIcon
+audioIcon();hud();tick();preloadAll()
 function prime(id){
  const v=$(id)
  if(!v.src){v.preload='auto';loadVideo(id)}
