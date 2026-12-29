@@ -394,8 +394,9 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.55;strok
 #door i{top:53%;left:34%;transform-origin:center;margin:-4px}
 #fx{container-type:inline-size;overflow:visible}
 #fx button{position:absolute;pointer-events:auto;min-height:44px;min-width:44px}
-#framed{position:absolute;overflow:hidden}
-#printPhoto{display:block;width:100%;height:100%;object-fit:cover;filter:contrast(.88) sepia(.11)}
+#framed{position:absolute;pointer-events:none;background:linear-gradient(145deg,#f9efde,#efe1cc)}
+#framed:after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#ffe2be22,transparent 38%,#744c2315);box-shadow:inset 0 0 1.1cqw #43240b2b}
+#printPhoto{position:absolute;display:block;max-width:none;width:auto;height:auto;transform-origin:center;filter:brightness(.94)}
 #flames i{position:absolute;width:.74%;height:4.557%;translate:-50% -97%;transform-origin:50% 100%;background:radial-gradient(ellipse at center 65%,#fff 4%,#fff9cb 36%,#ffd559 60%,#fb9123 76%);border-radius:58% 50% 60% 53%/78% 74% 32% 30%;box-shadow:0 0 .6cqw #ffb337,0 0 1.9cqw .74cqw #ffd47588,0 0 4cqw 1.78cqw #ffc35d47;animation:fire .87s infinite alternate}
 #flames i:nth-child(2){animation-delay:-.27s;animation-duration:.61s}
 #flames i:nth-child(3){animation-delay:-.91s;animation-duration:.72s}
@@ -404,25 +405,22 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.55;strok
 #flames.off{opacity:0}
 #smoke i{position:absolute;width:.5cqw;height:3cqw;background:#fff8e8;filter:blur(.28cqw);border-radius:50%;animation:drift 1.6s both}
 @keyframes drift{0%{opacity:0}20%{opacity:.8}100%{opacity:0;transform:translate(2cqw,-6cqw) rotate(-25deg) scale(3)}}
-#toast{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);padding:.7em 1.25em;letter-spacing:.13em;background:#112f39b3;font:clamp(15px,3.4vh,21px) var(--caption);border-radius:2em;pointer-events:none}
+#toast{white-space:nowrap;max-width:96vw;position:absolute;bottom:8%;left:50%;transform:translateX(-50%);padding:.7em 1.25em;letter-spacing:.13em;background:#112f39b3;font:clamp(15px,3.4vh,21px) var(--caption);border-radius:2em;pointer-events:none}
 .layer,#rotate{display:flex;justify-content:center;align-items:center;background:#041e2dac;backdrop-filter:blur(11px);-webkit-backdrop-filter:blur(11px);z-index:8;animation:appear .43s}
 @keyframes appear{from{opacity:0}}
 .paper{position:relative;color:var(--ink);background:var(--paper);box-shadow:0 2vh 45px #00192167;animation:unfold .68s both cubic-bezier(.2,.77,.32,1);border-radius:2px}
 @keyframes unfold{from{opacity:0;transform:perspective(1000px) translateY(30%) rotateX(-36deg) scale(.6)}}
-#note .paper{width:min(81vw,185vh,978px);height:min(89vh,605px);display:flex;padding:clamp(17px,4.7vh,44px);gap:min(5vw,9vh,82px);background:linear-gradient(90deg,#fdf4df,#f8f0dd 33%,#ede1ca 35%,#fffaee 36.4%,#fff9ed)}
-.left{width:31%;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:min(4.4vh,34px);text-align:center}
+#note .paper{width:min(88vw,209vh,1090px);height:min(91vh,640px);display:flex;padding:clamp(17px,4.7vh,44px);gap:min(5.2vw,10.1vh,83px);background:linear-gradient(90deg,#fdf4df,#f8f0dd 30%,#ede1ca 32%,#fffaee 33.4%,#fff9ed)}
+.left{width:28%;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:min(4.4vh,34px);text-align:center}
 .left em{font:clamp(24px,min(4.85vw,10.5vh),61px)/1.03 var(--script);transform:rotate(-5deg)}
 #stamp{width:83%;height:auto;max-height:min(24vh,155px);object-fit:cover;border:5px solid #fff;box-shadow:.1em .3em .5em #6b462728;transform:rotate(-5deg)}
 .print{font:clamp(11px,min(1.72vw,3.35vh),19px)/1.16 var(--script);letter-spacing:.095em;transform:rotate(-2deg);color:#a25639}
-.right{display:flex;flex:1;min-width:0;flex-direction:column;gap:2.1vh;justify-content:center}
-#message{font:clamp(14px,min(4.44vh,2.16vw),26px)/1.55 var(--pen);color:#193e50;letter-spacing:.025em;-webkit-text-stroke:.012em;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;touch-action:pan-y;overscroll-behavior:contain;user-select:text}
-#words p{margin:0;text-wrap:pretty}#words p+p{margin-top:.64em}
+.right{display:flex;flex:1;min-width:0;container-type:inline-size;flex-direction:column;gap:2.1vh;justify-content:center}
+#message{font:clamp(12px,min(4.35vh,3.57cqw),24px)/1.5 var(--pen);color:#193e50;letter-spacing:.025em;-webkit-text-stroke:.012em;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;touch-action:pan-y;overscroll-behavior:contain;user-select:text}
+#words p{margin:0;text-wrap:pretty;line-break:strict}#words p+p{margin-top:.64em}
 #signature{text-align:right;margin-top:.4em;color:#8e4b32}
-#voice{font:clamp(14px,3.6vh,18px) var(--caption);letter-spacing:.055em;display:flex;gap:10px;min-height:38px;color:var(--ink);align-self:flex-start}
-#voice svg{width:32px;height:32px;border:1px solid;border-radius:50%;padding:6px}
-#voice span{background:linear-gradient(90deg,#aa582e var(--percent),var(--ink) var(--percent));background-clip:text;color:transparent}
 #photo .paper{padding:2vh;transform:rotate(-2deg);text-align:center}
-#large{display:block;max-width:71vw;max-height:70vh}
+#large{display:block;width:auto;height:min(70vh,94vw,526px);max-width:71vw;object-fit:contain}
 #photo em{display:block;font:clamp(22px,6vh,38px) var(--script);padding:.5em 0 .25em}
 #chapters{gap:2vw}
 #chapters button.jump{display:flex;flex-direction:column;gap:12px;letter-spacing:.18em;font:clamp(16px,3.2vh,22px) var(--caption)}
@@ -443,7 +441,7 @@ input,textarea{font:16px/1.5 inherit;color:inherit;border:1px solid #15415344;ba
 @keyframes turn{0%,15%{transform:rotate(0)}65%,100%{transform:rotate(-90deg)}}
 @media(orientation:portrait){#rotate{display:flex}#lens{max-height:none}#cover{object-position:50% 50%}#boarding,#edit,#sound{visibility:hidden}}
 @media(max-height:420px){#bar{bottom:0}#boarding{bottom:8%;width:min(66vw,116vh)}.round{transform:scale(.93)}.right{gap:1vh}}
-@media(max-height:540px){#note .paper{padding:3.9vh}#message{line-height:1.52}#words p+p{margin-top:.56em}}@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.05s!important}}
+@media(max-height:540px){#note .paper{padding:3.9vh}#message{line-height:1.47}#words p+p{margin-top:.51em}}@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.05s!important}}
 /* The flight line takes the passenger row while the media is being prepared. */
 #ticket:disabled{opacity:1;cursor:progress;-webkit-text-fill-color:currentColor}
 #boarding:not([data-phase="ready"]) .pass,
@@ -462,6 +460,7 @@ input,textarea{font:16px/1.5 inherit;color:inherit;border:1px solid #15415344;ba
 #rotateMeter{height:3px;background:#ffefd840}
 #rotateRetry{padding:.55em 1.4em;border:1px solid #ffdfa588;border-radius:2em}
 #sound:disabled{opacity:.42}
+@media(max-height:365px){#note .paper{padding:3.5vh}#message{line-height:1.41}#words p+p{margin-top:.42em}.right{gap:1.55vh}}
 </style>
 </head>
 <body>
@@ -530,20 +529,20 @@ input,textarea{font:16px/1.5 inherit;color:inherit;border:1px solid #15415344;ba
 <section class="layer" id="note" hidden>
 <article class="paper"><div class="left"><div class="print">A LITTLE SUN<br>FROM SYDNEY</div><em>Happy<br>Birthday!</em><img id="stamp" alt=""></div>
 <div class="right"><div id="message"><div id="words"></div><div id="signature"></div></div>
-<button id="voice"><i></i><span></span></button></div></article>
+</div></article>
 </section>
 <section class="layer" id="editor" hidden>
 <div id="panel"><h2>把这封信寄给谁？</h2>
 <div class="row"><label>称呼<input id="dear" maxlength="18"></label><label>署名<input id="from" maxlength="24"></label></div>
 <label>正文<textarea id="bodytext" rows="5" maxlength="800"></textarea></label>
-<div class="row"><label>相框照片<input type="file" id="pic" accept="image/*"></label><label>祝福录音<input type="file" id="record" accept="audio/*,.m4a,.mp3,.wav"></label></div>
-<p>照片和声音只在本机处理。用 JPG 照片和 M4A 或 MP3 录音，方便手机播放。留空会沿用现有内容。</p>
+<div class="row"><label>相框照片<input type="file" id="pic" accept="image/*"></label></div>
+<p>照片只在本机处理。留空会沿用现有照片。</p></p>
 <div class="row"><button id="apply">预览到桌边</button><button id="export">保存赠送版网页</button><button id="config">导出 gift.js</button></div>
 <p id="progress" role="status">刷新将丢失修改。赠送版已隐藏编辑入口，发布静态网站时请用导出的 gift.js 替换部署包里的同名文件。</p>
 </div></section>
 <div id="rotate"><svg viewBox="0 0 48 48"><rect x="12" y="3" width="24" height="42" rx="5"/><path d="M21 40h6"/></svg>请横屏，海面会更宽
 <div id="rotateLoad"><span id="rotateMeter" class="rail" role="progressbar" aria-label="旅程加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span><span id="rotateText">加载 0%</span><button id="rotateRetry" hidden>点此重试</button></div></div>
-<script id="prefs" src="gift.js"></script>
+<script id="prefs" src="gift.js?v=30162151e8"></script>
 <script id="assets" type="application/json">{}</script>
 <script>
 'use strict'
@@ -552,7 +551,7 @@ const coords=[[[[0.508802,0.575244],[0.532673,0.57448],[0.534405,0.635183],[0.51
 const $=id=>document.getElementById(id),all=q=>Array.from(document.querySelectorAll(q))
 const config=window.GIFT||{},author=!!config.author
 const original=author?'<!doctype html>\n'+document.documentElement.outerHTML:''
-const d={name:'我的好朋友',sign:'在悉尼等你的朋友',text:'生日快乐呀！\n\n今天把悉尼的一小段夏天寄给你。希望新的一岁，你常有好觉睡，有好吃的，也有说走就走的好天气。\n\n等你来澳洲，留一天给我吧。我们沿着海走，走累了就坐下来，分一包薯条，看海鸥打架。',photo:'',voice:'',...config}
+const d={name:'我的好朋友',sign:'在悉尼等你的朋友',text:'生日快乐呀！\n\n今天把悉尼的一小段夏天寄给你。希望新的一岁，你常有好觉睡，有好吃的，也有说走就走的好天气。\n\n等你来澳洲，留一天给我吧。我们沿着海走，走累了就坐下来，分一包薯条，看海鸥打架。',photo:'',...config}
 const packed=JSON.parse($('assets').textContent),urls={}
 $('assets').textContent=''
 function src(file){
@@ -572,23 +571,28 @@ function src(file){
 const svg=path=>'<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>'
 const playIcon=svg('M7 4l13 8-13 8z'),pauseIcon=svg('M8 5v14M16 5v14')
 const main=document.querySelector('main'),lens=$('lens'),touch=$('touch'),bar=$('bar'),sky=$('sky'),portrait=matchMedia('(orientation: portrait)')
-const room=$('room'),aside=$('aside'),fx=$('fx'),flames=all('#flames i'),voice=new Audio()
+const room=$('room'),aside=$('aside'),fx=$('fx'),flames=all('#flames i')
 const show=(id,b)=>$(id).hidden=!b
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x))
 let toastTimer
 function toast(t,ms=2400){$('toast').textContent=t;show('toast',true);clearTimeout(toastTimer);toastTimer=setTimeout(()=>show('toast',false),ms)}
 function personalize(){
- $('name').textContent=d.name;$('signature').textContent='—— '+d.sign
+ $('name').textContent=d.passenger||d.name;$('signature').textContent='——'+d.sign
  const paragraphs=(d.name+'，\n'+d.text).replace(/\r\n?/g,'\n').split('\n\n')
  $('words').replaceChildren(...paragraphs.map(text=>{
-  const p=document.createElement('p');p.textContent=text||'\u00a0';return p
+  const p=document.createElement('p')
+  for(const [i,part] of (text||'\u00a0').split(/(沈阳、北京、纽约、华盛顿、西雅图，|很快这个清单就要再加上悉尼，一整个期待了！|永不 miss 生日祝福，|续写精彩人生。我们悉尼见！)/g).entries()){
+   if(i%2){const phrase=document.createElement('span');phrase.style.whiteSpace='nowrap';phrase.textContent=part;p.append(phrase)}
+   else p.append(part)
+  }
+  return p
  }))
- $('framed').hidden=!d.photo
- if(d.photo)$('printPhoto').src=d.photo
- $('large').src=d.photo||src('coast.jpg')
+ $('framed').hidden=false
+ const portraitURL=d.photo||src('portrait.jpg')
+ $('printPhoto').src=portraitURL
+ $('large').src=portraitURL
  $('stamp').src=src('coast.jpg')
- voice.src=d.voice||mediaSource('message.mp3')
- updateVoice()
+
 }
 let ctx,master,wind,ambience,syncNode,buffers={},syncKey='',syncStart=0,muted=false
 let part='start',film=null,layer='',side=false,returnPlay=false,wasPlaying=false,paused=false,blown=false,playingWish=false,frame=-1,visit=0,loadTimer,hideTimer
@@ -641,7 +645,7 @@ function useAudioElement(){
 function simpleMusic(inside){
  const audio=simplePiano
  audio.muted=muted
- audio.volume=voice.paused?.46:.054
+ audio.volume=.46
  if(!inside||document.hidden||portrait.matches){
   if(!audio.paused)audio.pause()
   if(!inside&&audio.currentTime>0)audio.currentTime=0
@@ -672,9 +676,9 @@ function indoorMusic(t){
   player.start()
   piano={player,volume}
  }
- const level=voice.paused?.46:.054
+ const level=.46
  if(level!==piano.level){
-  piano.volume.gain.setTargetAtTime(level,now,voice.paused?.48:.075)
+  piano.volume.gain.setTargetAtTime(level,now,.48)
   piano.level=level
  }
 }
@@ -687,7 +691,7 @@ function soundSync(){
  const atWater=.68+.44*Math.exp(-(((waveTime-.87)/.66)**2))+.64*Math.exp(-(((waveTime-3.26)/.8)**2))
  const nearSea=aside.dataset.file===stops[0].file?.6:atWater
  const level=part==='start'?0:part==='turn'?.62-.34*Math.sin(Math.PI*clamp(t/6.5)):part==='port'?.045+.565*clamp((t-2.42)/1.55):part==='glide'?.61:part==='path'?(side?nearSea:.43+.55*clamp((t-15)/9)*clamp((37-t)/7)):part==='room'?.4-.26*clamp(t/4):part==='door'?.45:.14
- wind.gain.setTargetAtTime(!voice.paused?.034:level,ctx.currentTime,.4)
+ wind.gain.setTargetAtTime(level,ctx.currentTime,.4)
  const key=foley[part]
  if(!key||side||!film||film.paused||film.seeking||scrub||film.readyState<2||!buffers[key]?.duration)return stopFx()
  if(key===syncKey&&Math.abs(ctx.currentTime-syncStart-t)<.16)return
@@ -702,18 +706,6 @@ function audioIcon(){
  if(master)master.gain.setTargetAtTime(muted?0:1,ctx.currentTime,.055)
 }
 $('sound').onclick=()=>{wake();muted=!muted;audioIcon()}
-function updateVoice(){
- const e=$('voice');e.firstElementChild.innerHTML=voice.paused?playIcon:pauseIcon
- e.lastElementChild.textContent=voice.error?'无法播放，检查音频格式':(d.voice?'听听我的祝福':'听一段海浪声')
- e.style.setProperty('--percent',100*(voice.currentTime/voice.duration||0)+'%')
- soundSync()
-}
-for(const name of ['play','pause','timeupdate','ended','error','loadeddata'])voice.addEventListener(name,updateVoice)
-$('voice').onclick=()=>{
- wake();if(!voice.paused)return voice.pause()
- muted=false;audioIcon()
- voice.play().catch(()=>{$('voice').lastElementChild.textContent='播放失败，请换 MP3 或 M4A'})
-}
 const isMovie=()=>!!film&&['port','glide','turn','path','room'].includes(part)
 const stops=[
  {from:7.05,until:16.75,label:'坐下看海',file:'seat.mp4'},
@@ -875,7 +867,7 @@ function leave(resume=true,continueWalk=false){
 aside.onended=aside.onerror=()=>leave()
 $('back').onclick=()=>leave(true,true);$('eye').onclick=see
 // Prepare the full journey before the first tap.
-const lengths={"cover.jpg":467769,"sky.woff2":25392,"tide.woff2":73692,"path.mp4":49967840,"port.mp4":15974434,"room.mp4":15700406,"birthday.mp3":1141913,"boat.mp3":321164,"cabin.jpg":644300,"coast.jpg":534161,"door.jpg":472252,"flight.mp3":104876,"glide.mp4":2828404,"hover.mp3":48812,"last.jpg":825729,"letter.woff2":3344324,"message.mp3":192812,"paper.mp3":26540,"room.mp3":331244,"seat.mp4":5796462,"shore.mp4":6378407,"steps.mp3":721004,"turn.mp4":6269717,"wind.mp3":448940,"wish.mp3":26540}
+const lengths={"cover.jpg":467769,"sky.woff2":25392,"tide.woff2":73976,"path.mp4":49967840,"port.mp4":15974434,"room.mp4":15700406,"birthday.mp3":1141913,"boat.mp3":321164,"cabin.jpg":644300,"coast.jpg":534161,"door.jpg":472252,"flight.mp3":104876,"glide.mp4":2828404,"hover.mp3":48812,"last.jpg":825729,"letter.woff2":3344324,"paper.mp3":26540,"portrait.jpg":40259,"room.mp3":331244,"seat.mp4":5796462,"shore.mp4":6378407,"steps.mp3":721004,"turn.mp4":6269717,"wind.mp3":448940,"wish.mp3":26540}
 const fontNames={'sky.woff2':'Postcard','tide.woff2':'SeaHint','letter.woff2':'LetterPen'}
 const mediaTypes={jpg:'image/jpeg',mp4:'video/mp4',mp3:'audio/mpeg',woff2:'font/woff2'}
 const files=Object.keys(lengths), total=files.reduce((n,file)=>n+lengths[file],0)
@@ -948,13 +940,13 @@ async function download(file,refresh){
   return blob
  }finally{clearTimeout(timer)}
 }
-// Keep only public movie files and the two public audio tracks in this project's
+// Keep only public movie files and the piano track in this project's
 // media cache. The user-supplied gift is never persisted by this loader.
-const mediaVersion='0dbba033f0e52994'
+const mediaVersion='103323db9c33af91'
 const cacheName='a-sydney-summer:media:1'
 let disk,streamMode='blob'
 const cacheUrl=file=>new URL(file+'?summer='+mediaVersion,location.href).href
-const movie=file=>file.endsWith('.mp4')||file==='message.mp3'||file==='birthday.mp3'
+const movie=file=>file.endsWith('.mp4')||file==='birthday.mp3'
 async function openCache(){
  if(window.isSecureContext&&location.protocol!=='file:'&&'caches' in window){
   try{disk=await caches.open(cacheName)}catch{}
@@ -1109,24 +1101,45 @@ bar.onpointerup=bar.onpointercancel=bar.onchange=()=>{scrub=false;hud()}
 function bounds(el,x,y,w,h){
  Object.assign(el.style,{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%'})
 }
-// Use frame-local fractions throughout. The crop follows all four measured corners.
-// A centred affine fit avoids WebKit's zoom-dependent CSS perspective translation.
+// Track the four corners with the paper mount. The print never inherits
+// perspective or shear: its only transforms are rotation and a uniform scale.
 function pin(points){
- const [a,b,c,d]=points,xs=points.map(q=>q[0]),ys=points.map(q=>q[1])
- const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y
- const holder=$('framed')
- bounds(holder,x,y,w,h)
- holder.style.clipPath='polygon('+points.map(([u,v])=>(u-x)*100/w+'% '+(v-y)*100/h+'%').join(',')+')'
- const skewX=(c[0]+d[0]-a[0]-b[0])*2.1/(2*h)
- const skewY=(b[1]+c[1]-a[1]-d[1])/(4.2*w)
- $('printPhoto').style.transform='matrix(1,'+skewY+','+skewX+',1,0,0)'
+ const mount=$('framed'),photo=$('printPhoto'),surface=fx.getBoundingClientRect()
+ const W=surface.width,H=surface.height
+ if(!W||!H)return
+ const midX=points.reduce((sum,p)=>sum+p[0],0)/4
+ const midY=points.reduce((sum,p)=>sum+p[1],0)/4
+ const corners=points.map(([u,v])=>[(u-midX)*W,(v-midY)*H])
+ const [a,b,c,d]=corners
+ const pad=1.033
+ const hw=Math.max(...corners.map(([x])=>Math.abs(x)))*pad
+ const hh=Math.max(...corners.map(([,y])=>Math.abs(y)))*pad
+ bounds(mount,midX-hw/W,midY-hh/H,2*hw/W,2*hh/H)
+ mount.style.clipPath='polygon('+corners.map(([x,y])=>(50+50*pad*x/hw)+'% '+(50+50*pad*y/hh)+'%').join(',')+')'
+ const w=photo.naturalWidth,h=photo.naturalHeight
+ if(!w||!h)return
+ const angle=Math.atan2(b[1]-a[1]+c[1]-d[1]+a[0]-d[0]+b[0]-c[0],
+                        b[0]-a[0]+c[0]-d[0]+d[1]-a[1]+c[1]-b[1])
+ const cs=Math.cos(angle),sn=Math.sin(angle)
+ // Fit the rotated rectangle inside all four half-planes, leaving a paper lip.
+ let scale=Infinity
+ for(let i=0;i<4;i++){
+  const [x,y]=corners[i],[u,v]=corners[(i+1)%4]
+  const nx=v-y,ny=x-u
+  const extent=w*Math.abs(nx*cs+ny*sn)+h*Math.abs(ny*cs-nx*sn)
+  scale=Math.min(scale,2*(nx*x+ny*y)/extent)
+ }
+ photo.style.left='50%';photo.style.top='50%'
+ photo.style.transform='translate(-50%,-50%) rotate('+angle+'rad) scale('+scale+')'
 }
+$('printPhoto').addEventListener('load',()=>{if(frame>=0)pin(coords[frame][0])})
+new ResizeObserver(()=>{if(frame>=0)pin(coords[frame][0])}).observe(fx)
 function project(i){
  if(i===frame)return
  frame=i;show('fx',i>=0)
  if(i<0)return
  const [corners,seal,points]=coords[i]
- if(d.photo)pin(corners)
+ pin(corners)
  $('flames').style.visibility=i<4?'hidden':'visible'
  const ratio=(points[2][0]-points[0][0])/.08547
  flames.forEach((el,j)=>{
@@ -1171,16 +1184,26 @@ function wish(){
   playingWish=false;if(token!==visit)return
   $('flames').classList.add('off')
   for(const el of flames){const w=document.createElement('i');w.style.left=el.style.left;w.style.top='calc('+el.style.top+' - 3cqw)';$('smoke').append(w);setTimeout(()=>w.remove(),1900)}
-  toast('愿你想去的地方，都有好天气。',3100)
+  toast(d.wish||'愿你来澳洲的每一天，都有好天气！',4000)
  },280)
 }
 $('blow').onclick=wish
+function fitLetter(){
+ if(layer!=='note')return
+ const m=$('message')
+ m.style.removeProperty('font-size')
+ const baseSize=parseFloat(getComputedStyle(m).fontSize)
+ for(let n=1;n<=12&&(m.scrollHeight>m.clientHeight+1||m.scrollWidth>m.clientWidth+1);n++){
+  m.style.fontSize=Math.max(12,baseSize*(1-.02*n))+'px'
+ }
+}
 function dialog(id){
  if(layer)return
  if(id!=='editor')wake()
  wasPlaying=!!film&&!film.paused
  if(side){wasPlaying=returnPlay;leave(false)}
  pause();layer=id;show(id,true);main.inert=true
+ if(id==='note'){fitLetter();requestAnimationFrame(fitLetter)}
  if(id==='photo'||id==='note'){effect('paper');$('message').scrollTop=0}
  if(id==='chapters'){
   all('.jump img').forEach((im,i)=>im.src=src(['cover.jpg','coast.jpg','cabin.jpg','last.jpg'][i]))
@@ -1189,7 +1212,7 @@ function dialog(id){
 }
 function closeLayer(resume=true){
  if(!layer)return
- if(layer==='note'){voice.pause();voice.currentTime=0}
+
  show(layer,false);layer='';main.inert=false
  if(resume&&wasPlaying)play()
 }
@@ -1213,21 +1236,17 @@ document.addEventListener('keydown',e=>{
  if(isMovie()&&part!=='glide'&&!side&&['ArrowRight','ArrowLeft'].includes(e.key))film.currentTime=clamp(film.currentTime+(e.key==='ArrowRight'?3:-3),0,film.duration-.05)
 })
 function layout(){
+ fitLetter()
  gullViewport=null;placeGull()
  if(simplePiano)indoorMusic(film?.currentTime||0)
  if(document.hidden||portrait.matches){
   if(side)leave(false)
-  drag=null;pause();voice.pause();wasPlaying=false;ctx?.suspend().catch(()=>{})
+  drag=null;pause();wasPlaying=false;ctx?.suspend().catch(()=>{})
  }else if(ctx&&part!=='start')ctx.resume().catch(()=>{})
 }
 window.addEventListener('resize',layout);document.addEventListener('visibilitychange',layout)
 portrait.addEventListener('change',layout)
 
-function readFile(file){
- return new Promise((resolve,reject)=>{
-  const r=new FileReader();r.onerror=()=>reject(new Error('读取文件失败'));r.onload=()=>resolve(r.result);r.readAsDataURL(file)
- })
-}
 async function picture(file){
  const img=new Image();img.src=URL.createObjectURL(file)
  try{
@@ -1243,21 +1262,12 @@ async function edit(action){
  if(!author||edit.busy)return
  edit.busy=true
  try{
-  const pic=$('pic').files[0],rec=$('record').files[0]
+  const pic=$('pic').files[0]
   info.textContent='正在本机准备…'
   const text=$('bodytext').value.trim(),name=$('dear').value.trim(),sign=$('from').value.trim()
   if(!(name&&text&&sign))throw new Error('请填写称呼、正文和署名。')
-  let photo=pic?await picture(pic):d.photo,recording=d.voice
-  if(rec){
-   if(rec.size>32*1024*1024)throw new Error('录音较大，请用 32 MB 以内的 M4A 或 MP3。')
-   recording=await readFile(rec)
-   const a=new Audio()
-   await new Promise((resolve,reject)=>{
-    a.onloadedmetadata=resolve;a.onerror=()=>reject(new Error('录音在本机无法播放，请换一份 M4A 或 MP3。'))
-    a.preload='metadata';a.src=recording
-   })
-  }
-  Object.assign(d,{name,text,sign,voice:recording,photo})
+  const photo=pic?await picture(pic):d.photo
+  Object.assign(d,{name,text,sign,photo})
   personalize()
   if(action==='apply'){
    info.textContent='当前修改已应用于预览。回到登机牌可以继续编辑或保存。'
@@ -1275,7 +1285,7 @@ async function edit(action){
 $('edit').onclick=()=>{if(author)dialog('editor')}
 for(const op of ['apply','export','config'])$(op).onclick=()=>edit(op)
 $('dear').value=d.name;$('bodytext').value=d.text;$('from').value=d.sign
-$('name').textContent=d.name;$('pause').innerHTML=playIcon
+$('name').textContent=d.passenger||d.name;$('pause').innerHTML=playIcon
 audioIcon();hud();tick();preloadAll()
 function prime(id){
  const v=$(id)
